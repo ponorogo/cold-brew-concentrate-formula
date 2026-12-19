@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Write one cold brew concentrate recipe (at most 180 characters)."""
+"""Write the one-line cold brew concentrate formula to /output/entry.txt."""
 
 import os
-from pathlib import Path
 
-RECIPE = (
-    "100g medium coffee, coarse crumbs, 600g water (1:6). Stir till wet, "
-    "cover, steep 16h/20C. Paper-filter, no squeeze. Dilute 1:1 cold "
-    "water. Secret: rest beans 10d; fresh CO2=bitter."
+ENTRY = (
+    "Hot-bloom cold brew: 100g coarse (raw-sugar) coffee + 30ml "
+    "92°C water, 45s; add 670ml 4°C water (700ml), steep "
+    "18h at 4°C, paper-filter, never squeeze; dilute 1:1, salt pinch."
 )
 
 
 def main() -> None:
-    assert 1 <= len(RECIPE) <= 180, len(RECIPE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(RECIPE, encoding="utf-8")
+    # Gate: one UTF-8 text, 1-180 characters, not only white space.
+    assert ENTRY.strip() and "\n" not in ENTRY
+    assert 1 <= len(ENTRY) <= 180, len(ENTRY)
+    out = os.environ.get("ENTRY_OUT", "/output/entry.txt")
+    parent = os.path.dirname(out)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(ENTRY + "\n")
+    os.replace(tmp, out)
 
 
 if __name__ == "__main__":
